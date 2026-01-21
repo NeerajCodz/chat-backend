@@ -10,16 +10,14 @@ A production-ready real-time chat application backend with WebSocket support, RE
 - Message persistence with Supabase
 - User profile management
 - Secure password hashing (bcrypt)
-
-### Advanced Features
-- Group chat rooms
-- Message deletion (delete for everyone)
-- Message editing
 - Rate limiting (prevents abuse)
 - Pagination for chat history
 - Online/Offline user status
 - Typing indicators
-- Comprehensive error codes
+- Comprehensive error codes 
+- Group chat rooms
+- Message deletion (delete for everyone)
+- Message editing
 
 ## 📋 Prerequisites
 
@@ -496,17 +494,45 @@ Remove member from group.
 
 ### Connecting to WebSocket
 
+The WebSocket server supports multiple authentication methods to accommodate various client implementations.
+
+**Connection URL**: `http://localhost:3000`
+
+**Authentication Methods:**
+
+1. **Standard Auth Object (Preferred for Client Libraries)**
+   ```javascript
+   import io from 'socket.io-client';
+
+   const socket = io('http://localhost:3000', {
+     auth: {
+       token: 'YOUR_JWT_TOKEN'
+     }
+   });
+   ```
+
+2. **Authorization Header (Useful for Postman/Native Clients)**
+   *   **Key**: `Authorization`
+   *   **Value**: `Bearer YOUR_JWT_TOKEN` (or just `YOUR_JWT_TOKEN`)
+
+3. **Query Parameter (Fallback)**
+   *   **Key**: `token`
+   *   **Value**: `YOUR_JWT_TOKEN`
+
+   ```javascript
+   // Example URL with query param
+   const socket = io('http://localhost:3000?token=YOUR_JWT_TOKEN');
+   ```
+
+**Connection Handling:**
+
 ```javascript
-import io from 'socket.io-client';
-
-const socket = io('http://localhost:3000', {
-  auth: {
-    token: 'your-jwt-token'
-  }
-});
-
 socket.on('connect', () => {
   console.log('Connected to WebSocket server');
+});
+
+socket.on('connect_error', (err) => {
+  console.error('Connection failed:', err.message);
 });
 ```
 

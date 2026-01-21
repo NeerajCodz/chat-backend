@@ -14,7 +14,22 @@ const onlineUsers = new Map();
 module.exports = (io) => {
   // Authentication middleware for WebSocket
   io.use((socket, next) => {
-    const token = socket.handshake.auth.token;
+    let token = socket.handshake.auth.token;
+
+    // specific fix for postman or clients sending token in headers
+    if (!token && socket.handshake.headers.authorization) {
+      const authHeader = socket.handshake.headers.authorization;
+      if (authHeader.startsWith('Bearer ')) {
+        token = authHeader.substring(7);
+      } else {
+        token = authHeader;
+      }
+    }
+
+    // specific fix for clients sending token in query params
+    if (!token && socket.handshake.query && socket.handshake.query.token) {
+      token = socket.handshake.query.token;
+    }
 
     if (!token) {
       logger.warn('WebSocket connection attempt without token');
